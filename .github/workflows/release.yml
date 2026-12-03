@@ -1,10 +1,12 @@
 name: Build and Release RecentCleanr
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Optional release tag to publish assets to (e.g. v1.1)'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -21,10 +23,19 @@ jobs:
           chmod +x build.sh package.sh
           ./package.sh
 
+      - name: Upload Workflow Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: RecentCleanr-macOS-Installers
+          path: |
+            RecentCleanr-*.dmg
+            RecentCleanr-*-Installer.pkg
+
       - name: Upload Release Artifacts
-        if: startsWith(github.ref, 'refs/tags/')
+        if: ${{ inputs.tag_name != '' }}
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag_name }}
           files: |
             RecentCleanr-*.dmg
             RecentCleanr-*-Installer.pkg
